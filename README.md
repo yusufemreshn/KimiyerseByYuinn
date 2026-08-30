@@ -12,8 +12,8 @@
 
 Seçeneklerini gir, bir mod seç, gerisini şansa bırak. İki karar modu var:
 
-- **Anında Kazanım** — tek adımda doğrudan bir kazanan seçilir.
-- **Eleme Sistemi** — seçenekler teker teker elenir, son kalan kazanır.
+- **Anında Kazanım**: tek adımda doğrudan bir kazanan seçilir.
+- **Eleme Sistemi**: seçenekler teker teker elenir, son kalan kazanır.
 
 Sonucu göstermek için üç farklı görsel mod kullanılabilir: **Çarkıfelek**, **Zar Atma** ve **Kart Çevirme**. Her ikisi de kendi animasyonuyla, gerçek bir sürpriz hissi vermek için tasarlandı.
 
