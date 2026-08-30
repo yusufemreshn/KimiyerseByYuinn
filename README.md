@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="kapakfoto.png" alt="Kimiyerse" width="160" />
-</p>
-
 <h1 align="center">Kimiyerse</h1>
 
 <p align="center">
