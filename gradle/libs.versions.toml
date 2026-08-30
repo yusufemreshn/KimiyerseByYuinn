@@ -1,0 +1,115 @@
+# === Gradle Version Catalog ===
+# Bu dosya, projede kullanılan tüm kütüphane/plugin sürümlerini TEK bir yerden
+# yönetmemizi sağlar. C#/.NET'teki "Directory.Packages.props" (merkezi paket
+# sürüm yönetimi) dosyasına çok benzer bir amacı var: sürüm numarasını her
+# build.gradle.kts dosyasına tek tek yazmak yerine burada bir kez tanımlıyoruz.
+#
+# NOT (Faz 11 revizyonu): Çekirdek kütüphanelerin tamamı hâlâ AndroidX/Jetpack
+# (Google) veya Kotlin (JetBrains) kaynaklı, Apache License 2.0. UI yenileme
+# kararıyla (bkz. ChooseApp UI Değerlendirme Raporu v2) birkaç üçüncü parti
+# kütüphane de eklendi — HEPSİ izin veren (permissive) lisanslı, telif riski
+# yok; tam liste ve gerekçeleri için ui/settings/OssLibrary.kt'ye bakınız.
+
+[versions]
+# Android Gradle Plugin — Android projelerini derleyen ana motor.
+agp = "9.2.0"
+# Kotlin dili derleyici sürümü.
+kotlin = "2.3.20"
+# Yaşam döngüsü (Lifecycle/ViewModel) kütüphaneleri sürümü.
+lifecycle = "2.10.0"
+# Activity Compose entegrasyonu sürümü.
+activityCompose = "1.11.0"
+# Compose'un tüm alt kütüphanelerinin sürümünü tek noktadan yöneten "Bill of Materials".
+composeBom = "2026.03.01"
+# Çekirdek AndroidX Kotlin uzantıları (core-ktx) sürümü.
+coreKtx = "1.17.0"
+# Navigasyon (ekranlar arası geçiş) kütüphanesi sürümü.
+navigationCompose = "2.9.0"
+# Kotlin coroutines (Flow, suspend fun desteği) sürümü — domain katmanı
+# repository arayüzlerinde Flow<T> kullandığı için gerekli.
+kotlinxCoroutines = "1.11.0"
+# Kotlin Symbol Processing — Room'un derleme-zamanı kod üretimi (DAO
+# implementasyonları) için kullandığı annotation processor motoru.
+ksp = "2.3.10"
+# Room: SQLite üzerine tip-güvenli erişim katmanı (bkz. CODE_EXPLANATION.md
+# "Room ≈ Entity Framework Core" analojisi). 2.x serisi (3.0 henüz yeni/
+# olgunlaşmamış olduğu için bilinçli olarak stabil 2.8 serisinde kalındı).
+room = "2.8.4"
+# DataStore: basit anahtar-değer ayarlarını Flow tabanlı okuyup yazan depo.
+datastore = "1.2.1"
+# Test kütüphaneleri
+junit = "4.13.2"
+androidxTestExtJunit = "1.2.1"
+espressoCore = "3.6.1"
+
+# --- Faz 11 (UI yenileme) ile eklenen, birinci-parti-DIŞI kütüphaneler ---
+# Hepsi izin veren (permissive) lisanslıdır — bkz. ui/settings/OssLibrary.kt.
+# Konfetti: kazanma anı kutlaması için fizik-tabanlı parçacık sistemi (ISC lisansı).
+konfetti = "2.0.4"
+# Haze: gerçek donanım-hızlandırmalı arka plan bulanıklığı / cam efekti (Apache 2.0).
+haze = "1.7.2"
+# compose-shimmer: bekleme yüzeylerinde ince "parıltı" efekti (MIT lisansı).
+composeShimmer = "1.5.0"
+
+[libraries]
+# --- Çekirdek Android/Kotlin uzantıları ---
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+
+# --- Lifecycle / ViewModel: MVVM'in "VM" kısmını Android'de mümkün kılan kütüphaneler ---
+androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
+androidx-lifecycle-viewmodel-ktx = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
+androidx-lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }
+
+# --- Activity/Compose köprüsü: bir Activity içinde Compose UI çizmemizi sağlar ---
+androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
+
+# --- Compose BOM: aşağıdaki compose kütüphanelerinin sürümlerini birbiriyle
+# uyumlu tutmak için kullanılır; alt kütüphanelerde version.ref YOK çünkü
+# sürümü BOM belirliyor ---
+androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
+androidx-compose-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics" }
+androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
+androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
+androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
+androidx-compose-material-icons-core = { group = "androidx.compose.material", name = "material-icons-core" }
+androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
+androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
+androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
+
+# --- Navigasyon: ekranlar arası geçişi yöneten kütüphane ---
+androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
+
+# --- Kotlin Coroutines: domain'in Flow<T> kullanımı ve ViewModel'lerin
+# viewModelScope.launch{} çağrıları için ---
+kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
+kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
+
+# --- Room: seçenek listeleri + karar geçmişi kalıcı depolaması ---
+androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
+androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+
+# --- DataStore: kullanıcı ayarları (tema, hız, azaltılmış hareket vb.) ---
+androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
+
+# --- Test kütüphaneleri ---
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxTestExtJunit" }
+androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
+
+# --- Faz 11: görsel yenileme kütüphaneleri (BOM'a dahil DEĞİL, kendi sürümleriyle) ---
+konfetti-compose = { group = "nl.dionsegijn", name = "konfetti-compose", version.ref = "konfetti" }
+haze = { group = "dev.chrisbanes.haze", name = "haze", version.ref = "haze" }
+compose-shimmer = { group = "com.valentinilk.shimmer", name = "compose-shimmer", version.ref = "composeShimmer" }
+
+[plugins]
+# Bu bölüm, kök build.gradle.kts ve app/build.gradle.kts dosyalarında
+# "alias(libs.plugins.xxx)" şeklinde kullanılan plugin tanımlarını içerir.
+android-application = { id = "com.android.application", version.ref = "agp" }
+# NOT: "org.jetbrains.kotlin.android" plugin'i BİLEREK burada YOK — AGP 9.0'dan
+# itibaren Kotlin derleyicisi AGP'nin içine gömülü geldi ("built-in Kotlin"),
+# bu plugin'i ayrıca uygulamak artık hataya neden oluyor (bkz. CHANGELOG.md).
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }

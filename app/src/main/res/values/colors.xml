@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Uygulama ikonunun arka plan rengi için kullanılan basit renk tanımları.
+     Uygulamanın gerçek renk paleti (Compose tarafında) ui/theme/Color.kt içinde. -->
+<resources>
+    <color name="ic_launcher_bg_start">#6750A4</color>
+    <color name="ic_launcher_bg_end">#3B82F6</color>
+</resources>

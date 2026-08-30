@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Metin kaynakları: uygulama genelinde kullanılan sabit metinler burada tutulur.
+     Bunun amacı, kodun içine gömülü ("hardcoded") metin yazmak yerine, tüm metinleri
+     tek bir yerden yönetebilmek (ör. ileride başka dile çeviri eklemek istenirse
+     sadece bu dosyanın bir kopyası values-en/strings.xml olarak eklenir). -->
+<resources>
+    <string name="app_name">Kimiyerse</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive icon tanımı: arka plan katmanı, kullanıcının verdiği fotoğrafın
+     kenarlara kadar (beyaz köşe boşluğu kırpılmış) hâli, bkz.
+     drawable-nodpi/ic_launcher_photo.png. Ön plan katmanı BOŞ/SAYDAM bırakıldı
+     çünkü TÜM görsel içerik zaten arka plan fotoğrafının içinde. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_launcher_photo" />
+    <foreground android:drawable="@android:color/transparent" />
+</adaptive-icon>

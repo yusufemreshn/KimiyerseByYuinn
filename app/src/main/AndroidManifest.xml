@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    AndroidManifest.xml: Uygulamanın "kimlik kartı". Sistemin uygulamayı tanıması,
+    hangi ekranların (Activity) var olduğunu, hangi izinlerin gerektiğini ve
+    hangi Application sınıfının kullanılacağını bildiren dosya.
+    C#/.NET tarafında en yakın analojisi bir konsol/WPF projesindeki App.config +
+    proje manifest bilgilerinin birleşimi gibi düşünülebilir.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:name=".ChooseApp"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:theme="@style/Theme.ChooseApp"
+        android:supportsRtl="true">
+
+        <!-- MainActivity: uygulama açıldığında ilk çalışan ve tüm Compose UI ağacını
+             barındıran TEK Activity (Compose'ta genelde "single-Activity" mimarisi
+             kullanılır; ekranlar arası geçiş NavHost ile Compose içinde yönetilir,
+             C#'taki gibi her ekran için ayrı bir "Form/Window" açılmaz). -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.ChooseApp">
+            <intent-filter>
+                <!-- Bu Activity'nin uygulamanın "launcher" (başlangıç) ekranı
+                     olduğunu belirtir; telefonun ana ekranından tıklanınca açılır. -->
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>

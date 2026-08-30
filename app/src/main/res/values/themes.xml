@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Bu XML tema, sadece Android'in Activity'yi ekrana çizmeden önce (Compose devreye
+    girmeden önceki milisaniyelerde) hangi arka plan rengini göstereceğini belirler.
+    Uygulamanın gerçek teması (renkler, tipografi, karanlık/açık mod vb.) Compose
+    tarafında Kotlin ile (ui/theme/Theme.kt) tanımlanacak; bu dosya sadece
+    Android'in framework seviyesinde zorunlu kıldığı bir "iskelet" tema.
+    Not: com.google.android.material bağımlılığı eklemeden, doğrudan Android
+    framework'ünün kendi temasını (android:Theme...) miras alıyoruz; bu da
+    "gereksiz bağımlılık ekleme" prensibine uygun.
+-->
+<resources>
+    <style name="Theme.ChooseApp" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- Sistem durum çubuğunun (status bar) rengini uygulamanın koyu temasına
+             uygun, nötr bir renkle başlatıyoruz; gerçek dinamik tema Compose'da devreye girer. -->
+        <item name="android:statusBarColor">#00000000</item>
+        <item name="android:windowBackground">@android:color/white</item>
+    </style>
+</resources>

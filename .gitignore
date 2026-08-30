@@ -1,0 +1,23 @@
+*.iml
+.gradle/
+/local.properties
+.idea/
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+.kotlin/
+local.properties
+app/build/
+app/release/
+app/debug/
+
+# APK build çıktıları (sürümler GitHub Releases üzerinden paylaşılır, repoya eklenmez)
+*.apk
+/sürümler/
+
+# İç geliştirme notları; herkese açık depoya dahil edilmiyor
+TODO.md
+CHANGELOG.md
+CODE_EXPLANATION.md
