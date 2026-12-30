@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.chooseapp.app.domain.model.Option
 import com.chooseapp.app.domain.model.OptionId
 import com.chooseapp.app.ui.selection.common.OptionLegend
+import kotlin.math.roundToInt
 import kotlin.random.Random
 import kotlinx.coroutines.launch
 
@@ -120,6 +121,14 @@ fun DiceRoller(
         val minStepMillis = if (reducedMotion) REDUCED_MOTION_MIN_STEP_MILLIS else MIN_STEP_MILLIS
         val maxStepMillis = if (reducedMotion) REDUCED_MOTION_MAX_STEP_MILLIS else MAX_STEP_MILLIS
 
+        // Dikey eksendeki dönüş her adımda rastgele, ama toplamı her zaman tam
+        // tur (360°'nin katı): zar hangi yoldan yuvarlanırsa yuvarlansın düz
+        // durur. Hedefler baştan hesaplanır, böylece bir adım erken kesilse
+        // bile kayma sonraki adımlara birikmez.
+        val rotationYTargets = fullTurnTargets(effectiveTumbleSteps)
+        rotationX.snapTo(0f)
+        rotationY.snapTo(0f)
+
         repeat(effectiveTumbleSteps) { stepIndex ->
             currentFace = Random.nextInt(1, faceCount + 1)
             val progress = stepIndex / (effectiveTumbleSteps - 1f)
@@ -135,18 +144,20 @@ fun DiceRoller(
             }
             launch {
                 rotationY.animateTo(
-                    targetValue = rotationY.value + (70f + Random.nextFloat() * 40f),
+                    targetValue = rotationYTargets[stepIndex],
                     animationSpec = tween(durationMillis = stepDurationMillis, easing = LinearEasing),
                 )
             }
             rotationX.animateTo(
-                targetValue = rotationX.value + 180f,
+                targetValue = (stepIndex + 1) * 180f,
                 animationSpec = tween(durationMillis = stepDurationMillis, easing = LinearEasing),
             )
         }
 
         // Son durak: domain'in zaten belirlediği hedefin numarası (bkz. dosya başı notu).
         currentFace = targetFace
+        rotationX.snapTo(0f)
+        rotationY.snapTo(0f)
 
         if (!reducedMotion) {
             // Son "oturuş": hafif bir aşırı-sekme (overshoot) ile zemine
@@ -264,7 +275,7 @@ private fun DiceFace(value: Int, faceCount: Int, outlineColor: Color, modifier: 
             val pipRadius = size.minDimension * 0.075f
             pipGridPositions(value).forEach { (columnFraction, rowFraction) ->
                 drawCircle(
-                    color = outlineColor,
+                    color = PIP_COLOR,
                     radius = pipRadius,
                     center = Offset(size.width * columnFraction, size.height * rowFraction),
                 )
@@ -274,7 +285,7 @@ private fun DiceFace(value: Int, faceCount: Int, outlineColor: Color, modifier: 
             val paint = android.graphics.Paint().apply {
                 isAntiAlias = true
                 textAlign = android.graphics.Paint.Align.CENTER
-                color = outlineColor.toArgb()
+                color = PIP_COLOR.toArgb()
                 textSize = size.minDimension * (if (text.length <= 1) 0.46f else 0.36f)
             }
             val fontMetrics = paint.fontMetrics
@@ -311,6 +322,24 @@ private fun pipGridPositions(value: Int): List<Pair<Float, Float>> {
         else -> listOf(left to top, right to top, left to middle, right to middle, left to bottom, right to bottom)
     }
 }
+
+/**
+ * [steps] adımlık rastgele bir dönüşün her adım sonundaki açısını döndürür;
+ * son açı her zaman 360°'nin tam katıdır.
+ */
+internal fun fullTurnTargets(steps: Int, random: Random = Random): List<Float> {
+    val increments = List(steps) { 70f + random.nextFloat() * 40f }
+    val total = increments.sum()
+    val fullTurn = 360f * (total / 360f).roundToInt().coerceAtLeast(1)
+    var sum = 0f
+    return increments.mapIndexed { index, increment ->
+        sum += increment
+        if (index == steps - 1) fullTurn else sum * fullTurn / total
+    }
+}
+
+/** Nokta ve rakam rengi. Zarın gövdesi iki temada da beyaz olduğu için bu da temaya bağlı değil. */
+private val PIP_COLOR = Color(0xFF1C1B1F)
 
 private const val TUMBLE_STEPS = 14
 private const val MIN_STEP_MILLIS = 70f

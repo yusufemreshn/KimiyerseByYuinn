@@ -23,6 +23,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -58,6 +63,7 @@ import com.chooseapp.app.domain.model.VisualMode
 import com.chooseapp.app.ui.common.displayName
 import com.chooseapp.app.ui.selection.cardflip.CardBack
 import com.chooseapp.app.ui.selection.cardflip.CardFlipReveal
+import com.chooseapp.app.ui.selection.cardflip.scrollToItemIfHidden
 import com.chooseapp.app.ui.selection.common.ConfettiBurst
 import com.chooseapp.app.ui.selection.common.OptionLegend
 import com.chooseapp.app.ui.selection.dice.DICE_ELIMINATION_TUMBLE_STEPS
@@ -133,6 +139,9 @@ fun SelectionScreen(
     GradientBackground(modifier = Modifier.fillMaxSize(), hazeState = hazeState) {
         Scaffold(
             containerColor = Color.Transparent,
+            // Saydam zeminin karşılığı bir yazı rengi yok; verilmezse yazılar
+            // siyaha düşer ve koyu temada okunmaz.
+            contentColor = MaterialTheme.colorScheme.onBackground,
             topBar = {
                 // Faz 11: artık sadece yarı saydam bir renk değil. Haze
                 // (`hazeEffect`), altındaki gradyan lekelerini gerçekten
@@ -193,7 +202,16 @@ fun SelectionScreen(
                 // önler; resmi `WindowSizeClass` API'sini (ek bir bağımlılık
                 // gerektirirdi) eklemeden, aynı pratik faydayı sağlayan basit
                 // bir üst sınır. Bkz. CODE_EXPLANATION.md "Faz 8" notu.
-                Box(modifier = Modifier.widthIn(max = 480.dp), contentAlignment = Alignment.Center) {
+                // `verticalScroll`: uzun listelerde kazanan ve "Yeni Karar"
+                // düğmesi ekranın altında kalıp kesilmesin.
+                Box(
+                    modifier = Modifier
+                        .widthIn(max = 480.dp)
+                        .verticalScroll(rememberScrollState())
+                        // Zıplayan zar ve çarkın oku üst kenarda kesilmesin.
+                        .padding(vertical = 12.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
                     // `when (val state = uiState)`: sealed interface'in tüm alt
                     // tiplerini ele almak zorundayız; bir tanesini unutursak bu
                     // kod derlenmez (bkz. CODE_EXPLANATION.md, DecisionResult notu).
@@ -600,6 +618,14 @@ private fun EliminatingWithCardFlip(
 ) {
     val remainingIds = remember(state.remaining) { state.remaining.map { it.id }.toSet() }
 
+    val gridState = rememberLazyGridState()
+
+    // Elenen kart ekranda değilse ona kaydırır.
+    LaunchedEffect(state.lastEliminated) {
+        val index = options.indexOfFirst { it.id == state.lastEliminated?.id }
+        if (index >= 0) gridState.scrollToItemIfHidden(index)
+    }
+
     LaunchedEffect(state) {
         val effectiveDelay = when {
             reducedMotion -> REDUCED_MOTION_STEP_DELAY_MILLIS
@@ -616,8 +642,9 @@ private fun EliminatingWithCardFlip(
     ) {
         EliminationAnnouncer(state.lastEliminated)
         LazyVerticalGrid(
+            state = gridState,
             columns = GridCells.Fixed(3),
-            modifier = Modifier.heightIn(max = 480.dp),
+            modifier = Modifier.heightIn(max = 540.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -685,12 +712,17 @@ private fun WinnerContent(winnerLabel: String, onNewDecision: () -> Unit) {
         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
     }
 
+    // Kazanan, uzun bir listenin altında ekran dışında kalırsa sayfayı ona kaydırır.
+    val bringIntoViewRequester = remember { BringIntoViewRequester() }
+    LaunchedEffect(Unit) { bringIntoViewRequester.bringIntoView() }
+
     // `Box` ile konfetiyi (arka planda) ve kazanan metnini (ön planda) üst
     // üste bindiriyoruz. Konfeti kendi kendine bir kez patlayıp söner
     // (bkz. ConfettiBurst.kt), kazanan metniyle etkileşmez, sadece onu kutlar.
     Box(contentAlignment = Alignment.Center) {
-        ConfettiBurst(modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp))
+        ConfettiBurst(modifier = Modifier.fillMaxWidth().heightIn(max = 220.dp))
         Column(
+            modifier = Modifier.bringIntoViewRequester(bringIntoViewRequester),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {

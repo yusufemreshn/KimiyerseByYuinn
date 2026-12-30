@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
@@ -15,6 +16,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -76,6 +79,8 @@ fun CardFlipReveal(
     var revealedIndex by remember(winner) { mutableStateOf(-1) }
     val flipDurationMillis = if (reducedMotion) REDUCED_MOTION_FLIP_DURATION_MILLIS else FLIP_DURATION_MILLIS
 
+    val gridState = rememberLazyGridState()
+
     LaunchedEffect(winner) {
         revealedIndex = -1
         val suspenseDelayMillis = if (reducedMotion) REDUCED_MOTION_SUSPENSE_DELAY_MILLIS else SUSPENSE_DELAY_MILLIS
@@ -83,14 +88,20 @@ fun CardFlipReveal(
         // Kazananın metni sabit (`winner.label`); sadece hangi pozisyondaki
         // kartın onu göstereceği rastgele, "her seferinde farklı kart
         // çevrilsin, hep 1. kart çevrilmesin" isteğinin karşılığı.
-        revealedIndex = options.indices.random()
+        val index = options.indices.random()
+        gridState.scrollToItemIfHidden(index)
+        revealedIndex = index
         delay(flipDurationMillis.toLong())
         onRevealFinished()
     }
 
     LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
-        modifier = modifier.heightIn(max = 480.dp),
+        state = gridState,
+        // Dörtten fazla kart iki sütunda ekrana sığmıyor.
+        columns = GridCells.Fixed(if (options.size <= 4) 2 else 3),
+        modifier = modifier.heightIn(max = 540.dp),
+        // Kazanan kart büyüyüp yükselir; bu boşluk olmazsa kenarı kesilir.
+        contentPadding = PaddingValues(12.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -108,6 +119,15 @@ fun CardFlipReveal(
             )
         }
     }
+}
+
+/** [index]'teki kart tam görünmüyorsa ızgarayı ona kaydırır. */
+internal suspend fun LazyGridState.scrollToItemIfHidden(index: Int) {
+    val item = layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
+    val fullyVisible = item != null &&
+        item.offset.y >= layoutInfo.viewportStartOffset &&
+        item.offset.y + item.size.height <= layoutInfo.viewportEndOffset
+    if (!fullyVisible) animateScrollToItem(index)
 }
 
 @Composable

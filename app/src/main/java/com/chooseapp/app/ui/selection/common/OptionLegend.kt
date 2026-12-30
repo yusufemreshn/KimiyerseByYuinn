@@ -7,10 +7,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -50,8 +52,27 @@ fun OptionLegend(
     highlightColor: Color = MaterialTheme.colorScheme.primary,
     eliminatedIds: Set<OptionId> = emptySet(),
 ) {
+    val listState = rememberLazyListState()
+
+    // Vurgulanan satır görünür alanın dışındaysa listeyi ona kaydırır; uzun
+    // listelerde işaret edilen seçenek gizli kalmasın.
+    LaunchedEffect(highlightedId) {
+        val index = options.indexOfFirst { it.id == highlightedId }
+        if (index >= 0) {
+            val layout = listState.layoutInfo
+            val row = layout.visibleItemsInfo.firstOrNull { it.index == index }
+            val fullyVisible = row != null &&
+                row.offset >= layout.viewportStartOffset &&
+                row.offset + row.size <= layout.viewportEndOffset
+            if (!fullyVisible) listState.animateScrollToItem(index)
+        }
+    }
+
     LazyColumn(
-        modifier = modifier.heightIn(max = 260.dp),
+        state = listState,
+        // Sekiz satır tam sığar; daha uzun listede dokuzuncu satır yarım
+        // görünerek kaydırılabildiğini belli eder.
+        modifier = modifier.heightIn(max = 330.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         itemsIndexed(items = options, key = { _, option -> option.id.value }) { index, option ->

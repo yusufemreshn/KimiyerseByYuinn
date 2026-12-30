@@ -54,9 +54,14 @@ fun ChooseAppTheme(
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
         seedColor != null -> buildSeedColorScheme(seedColor, darkTheme)
+        // `onPrimary`/`onSecondary` verilmezse Material3 kendi açık mor tonuna
+        // göre seçilmiş koyu yazı rengini kullanır; bizim koyu tohum
+        // rengimizin üstünde bu yazı okunmaz.
         darkTheme -> darkColorScheme(
             primary = SeedPrimary,
+            onPrimary = contrastingOnColor(SeedPrimary),
             secondary = SeedSecondary,
+            onSecondary = contrastingOnColor(SeedSecondary),
             background = SurfaceDark,
         )
         else -> lightColorScheme(

@@ -11,10 +11,9 @@ Seçeneklerini gir, bir mod seç, gerisini şansa bırak. İki karar modu var:
 - **Anında Kazanım**: tek adımda doğrudan bir kazanan seçilir.
 - **Eleme Sistemi**: seçenekler teker teker elenir, son kalan kazanır.
 
-Sonucu göstermek için üç farklı görsel mod kullanılabilir: **Çarkıfelek**, **Zar Atma** ve **Kart Çevirme**. Her ikisi de kendi animasyonuyla, gerçek bir sürpriz hissi vermek için tasarlandı.
+Sonucu göstermek için üç farklı görsel mod kullanılabilir: **Çarkıfelek**, **Zar Atma** ve **Kart Çevirme**. Her biri kendi animasyonuyla, gerçek bir sürpriz hissi vermek için tasarlandı.
 
 Ayrıca:
-- Sık kullandığın seçenek listelerini kaydedip tekrar kullanabilirsin.
 - Alınan kararlar geçmişte tutulur.
 - Tema rengini kendin seçebilir, Android 12+ üzerinde dinamik renk açabilirsin.
 - "Azaltılmış Hareket" ayarıyla animasyonları kısaltabilirsin.
@@ -22,7 +21,7 @@ Ayrıca:
 ## Teknoloji
 
 - Kotlin + Jetpack Compose (Material 3)
-- Room (kayıtlı listeler ve karar geçmişi)
+- Room (karar geçmişi)
 - DataStore (kullanıcı ayarları)
 - Manuel dependency injection (harici bir DI kütüphanesi kullanılmıyor)
 - Katmanlı mimari: `domain` katmanı Android'e bağımlı değil, sadece saf Kotlin
